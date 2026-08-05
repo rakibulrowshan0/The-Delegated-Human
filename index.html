@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Delegated Human — A Philosophical Journey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #111113;
+            --text-primary: #e8e4df;
+            --text-secondary: #9a9590;
+            --text-muted: #5c5854;
+            --accent: #c4a77d;
+            --accent-soft: rgba(196, 167, 125, 0.15);
+            --border: rgba(196, 167, 125, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 1000;
+            background: rgba(196, 167, 125, 0.08);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            transform: scale(1.4);
+        }
+
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+        }
+
+        /* Sections */
+        .screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 80px 40px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .screen.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .screen-content {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Typography */
+        .screen-number {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .screen.visible .screen-number {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 300;
+            line-height: 1.15;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease 0.3s;
+        }
+
+        .screen.visible h1 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 300;
+            line-height: 1.3;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease 0.3s;
+        }
+
+        .screen.visible h2 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .lead {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease 0.4s;
+        }
+
+        .screen.visible .lead {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        p {
+            font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 2;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease 0.5s;
+        }
+
+        .screen.visible p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .question {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 400;
+            font-style: italic;
+            color: var(--accent);
+            margin: 40px 0;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease 0.6s;
+        }
+
+        .screen.visible .question {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Special Elements */
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: var(--accent);
+            margin: 50px auto;
+            opacity: 0;
+            transform: scaleX(0);
+            transition: all 1s ease 0.5s;
+        }
+
+        .screen.visible .divider {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .scroll-hint span {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            margin: 50px 0;
+        }
+
+        .flow-item {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            padding: 12px 30px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .screen.visible .flow-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .flow-arrow {
+            color: var(--accent);
+            font-size: 1.2rem;
+            padding: 8px 0;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .screen.visible .flow-arrow {
+            opacity: 1;
+        }
+
+        /* Three Stories */
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .story-card {
+            padding: 40px 30px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .screen.visible .story-card {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .story-card:nth-child(1) { transition-delay: 0.3s; }
+        .story-card:nth-child(2) { transition-delay: 0.5s; }
+        .story-card:nth-child(3) { transition-delay: 0.7s; }
+
+        .story-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .story-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .story-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Opening Screen Special */
+        .opening-screen {
+            background: var(--bg-primary);
+        }
+
+        .opening-screen h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 300;
+        }
+
+        .opening-screen .lead {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+        }
+
+        /* Final Screen */
+        .final-screen {
+            background: var(--bg-primary);
+        }
+
+        .final-screen .lead {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Background subtle texture */
+        .screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(196, 167, 125, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(196, 167, 125, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .screen {
+                padding: 60px 25px;
+            }
+
+            .nav-dots {
+                right: 15px;
+                gap: 10px;
+            }
+
+            .nav-dot {
+                width: 6px;
+                height: 6px;
+            }
+
+            .stories-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        /* Fade out for final */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 1.5s ease;
+        }
+
+        .screen.visible .fade-out {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots" id="navDots"></div>
+
+    <!-- Screen 1: Opening -->
+    <section class="screen opening-screen" id="screen-1" data-label="Opening">
+        <div class="screen-content">
+            <div class="screen-number">The Delegated Human</div>
+            <h1>A Philosophical Journey Through Power, Memory, and Responsibility</h1>
+            <div class="divider"></div>
+            <p class="lead">Every civilization begins with one invisible act.</p>
+            <p class="lead">Someone trusts someone else with power.</p>
+            <div class="scroll-hint">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 2: Power -->
+    <section class="screen" id="screen-2" data-label="Power">
+        <div class="screen-content">
+            <div class="screen-number">I. The Nature of Power</div>
+            <h2>Power does not exist alone.</h2>
+            <p>Power always begins somewhere.</p>
+            <p>Nature has power. Life has power. Humans have agency.</p>
+            <p>Civilizations organize agency. Governments organize power. Artificial Intelligence organizes information.</p>
+            <div class="divider"></div>
+            <p>The question is never <em>who has power?</em></p>
+            <p class="question">The deeper question is: Who gave it?</p>
+        </div>
+    </section>
+
+    <!-- Screen 3: Delegated Trust -->
+    <section class="screen" id="screen-3" data-label="Trust">
+        <div class="screen-content">
+            <div class="screen-number">II. Delegated Trust</div>
+            <p>A child trusts parents.</p>
+            <p>Students trust teachers. Patients trust doctors.</p>
+            <p>Citizens trust representatives. Believers trust religious leaders.</p>
+            <p>Scientists trust evidence. Users increasingly trust algorithms.</p>
+            <div class="divider"></div>
+            <p class="question">Human civilization is built upon delegated trust.</p>
+        </div>
+    </section>
+
+    <!-- Screen 4: Responsibility -->
+    <section class="screen" id="screen-4" data-label="Responsibility">
+        <div class="screen-content">
+            <div class="screen-number">III. Responsibility</div>
+            <h2>Every delegation creates responsibility.</h2>
+            <p>Some responsibilities are legal. Some are political.</p>
+            <p>Some are ethical. Some are spiritual.</p>
+            <p>Some belong to institutions. Some belong to ourselves.</p>
+            <div class="divider"></div>
+            <p class="question">The greater the power, the greater the responsibility to use it wisely.</p>
+        </div>
+    </section>
+
+    <!-- Screen 5: Democracy -->
+    <section class="screen" id="screen-5" data-label="Democracy">
+        <div class="screen-content">
+            <div class="screen-number">IV. The Birth of Democracy</div>
+            <h2>People do something extraordinary.</h2>
+            <p>Instead of ruling directly, they delegate authority.</p>
+            <div class="flow-diagram">
+                <div class="flow-item">Citizen</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Vote</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Representative</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Parliament</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Government</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Law</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Society</div>
+            </div>
+            <p>Power changes hands. Responsibility does not disappear.</p>
+        </div>
+    </section>
+
+    <!-- Screen 6: The Question -->
+    <section class="screen" id="screen-6" data-label="The Question">
+        <div class="screen-content">
+            <div class="screen-number">V. The Question</div>
+            <p class="question">If power is delegated…</p>
+            <p class="question">How do future generations know how it was used?</p>
+        </div>
+    </section>
+
+    <!-- Screen 7: Records -->
+    <section class="screen" id="screen-7" data-label="Records">
+        <div class="screen-content">
+            <div class="screen-number">VI. The Record</div>
+            <h2>Parliament records every word.</h2>
+            <p>Not because words are permanent.</p>
+            <p>Because power is temporary. Memory is fragile.</p>
+            <p>History can be rewritten.</p>
+            <div class="divider"></div>
+            <p>Official records protect truth against forgetting.</p>
+            <p class="question">This is where philosophy meets democracy.</p>
+        </div>
+    </section>
+
+    <!-- Screen 8: Earthly Memory -->
+    <section class="screen" id="screen-8" data-label="Memory">
+        <div class="screen-content">
+            <div class="screen-number">VII. Earthly Memory</div>
+            <div class="flow-diagram">
+                <div class="flow-item">Speech</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Transcript</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Archive</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">History</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Civilization</div>
+            </div>
+            <div class="divider"></div>
+            <p class="question">Every civilization writes. Because every civilization forgets.</p>
+        </div>
+    </section>
+
+    <!-- Screen 9: Accountability -->
+    <section class="screen" id="screen-9" data-label="Accountability">
+        <div class="screen-content">
+            <div class="screen-number">VIII. Accountability</div>
+            <p>Some traditions believe every action is remembered.</p>
+            <p>Some understand this through religion. Some through history.</p>
+            <p>Some through law. Some through ethics. Some through digital archives.</p>
+            <div class="divider"></div>
+            <p>Different languages. One shared question.</p>
+            <p class="question">Can power exist without accountability?</p>
+        </div>
+    </section>
+
+    <!-- Screen 10: Support -->
+    <section class="screen" id="screen-10" data-label="Support">
+        <div class="screen-content">
+            <div class="screen-number">IX. Support</div>
+            <p>A vote. A prayer. A donation. A protest.</p>
+            <p>A football chant. A humanitarian campaign. A scientific collaboration.</p>
+            <div class="divider"></div>
+            <p>Each expresses support differently.</p>
+            <p>Support is one of humanity's invisible forces.</p>
+            <p>It influences institutions, cultures, markets, and political systems.</p>
+        </div>
+    </section>
+
+    <!-- Screen 11: Three Stories -->
+    <section class="screen" id="screen-11" data-label="Three Forms">
+        <div class="screen-content">
+            <div class="screen-number">X. Three Forms of Support</div>
+            <div class="stories-grid">
+                <div class="story-card">
+                    <div class="story-icon">⚽</div>
+                    <div class="story-title">Symbolic Affiliation</div>
+                    <div class="story-desc">Support creates identity. Football clubs, nations, movements — belonging through shared symbols.</div>
+                </div>
+                <div class="story-card">
+                    <div class="story-icon">🗳</div>
+                    <div class="story-title">Political Delegation</div>
+                    <div class="story-desc">Support creates representation. Voting transfers power and establishes accountability.</div>
+                </div>
+                <div class="story-card">
+                    <div class="story-icon">🌍</div>
+                    <div class="story-title">Moral Solidarity</div>
+                    <div class="story-desc">Support creates solidarity — or deepens conflict. Humanitarian action, protest, collective care.</div>
+                </div>
+            </div>
+            <p>Same human capacity. Different mechanisms, responsibilities, and consequences.</p>
+        </div>
+    </section>
+
+    <!-- Screen 12: Attention -->
+    <section class="screen" id="screen-12" data-label="Attention">
+        <div class="screen-content">
+            <div class="screen-number">XI. Attention</div>
+            <h2>Nothing changes civilization until someone notices.</h2>
+            <p>Attention decides what becomes important.</p>
+            <p class="question">What becomes important receives support.</p>
+        </div>
+    </section>
+
+    <!-- Screen 13: Narrative -->
+    <section class="screen" id="screen-13" data-label="Narrative">
+        <div class="screen-content">
+            <div class="screen-number">XII. Narrative</div>
+            <h2>Events happen. Stories give them meaning.</h2>
+            <p>History is not only what occurred.</p>
+            <p class="question">History is also how societies understand what occurred.</p>
+        </div>
+    </section>
+
+    <!-- Screen 14: Trust -->
+    <section class="screen" id="screen-14" data-label="Cooperation">
+        <div class="screen-content">
+            <div class="screen-number">XIII. Trust</div>
+            <p>Without trust, there is no cooperation.</p>
+            <p class="question">Without cooperation, there is no civilization.</p>
+        </div>
+    </section>
+
+    <!-- Screen 15: Memory -->
+    <section class="screen" id="screen-15" data-label="Civil Memory">
+        <div class="screen-content">
+            <div class="screen-number">XIV. Civilizational Memory</div>
+            <p>Individuals remember. Families remember.</p>
+            <p>Libraries remember. Parliaments remember.</p>
+            <p>Religions remember. Nations remember.</p>
+            <p>Artificial Intelligence increasingly remembers.</p>
+            <div class="divider"></div>
+            <p class="question">Civilization is memory distributed across generations.</p>
+        </div>
+    </section>
+
+    <!-- Screen 16: AI -->
+    <section class="screen" id="screen-16" data-label="Technology">
+        <div class="screen-content">
+            <div class="screen-number">XV. Artificial Intelligence</div>
+            <p>Writing expanded memory.</p>
+            <p>Printing expanded knowledge.</p>
+            <p>Computers expanded calculation.</p>
+            <p>AI expands selected forms of reasoning.</p>
+            <div class="divider"></div>
+            <p>Technology changes.</p>
+            <p class="question">The ethical question remains: Who remains responsible?</p>
+        </div>
+    </section>
+
+    <!-- Screen 17: Planetary -->
+    <section class="screen" id="screen-17" data-label="Humanity">
+        <div class="screen-content">
+            <div class="screen-number">XVI. Planetary Humanity</div>
+            <p>For thousands of years, humans asked:</p>
+            <p><em>Who belongs to my tribe?</em></p>
+            <div class="divider"></div>
+            <p>Today another question emerges.</p>
+            <p class="question">What responsibilities do we share because we inhabit the same planet?</p>
+        </div>
+    </section>
+
+    <!-- Screen 18: Final -->
+    <section class="screen final-screen" id="screen-18" data-label="Conclusion">
+        <div class="screen-content">
+            <div class="screen-number">XVII. The Delegated Human</div>
+            <div class="flow-diagram">
+                <div class="flow-item">Attention</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Narrative</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Trust</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Support</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Delegation</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Power</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Institutions</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Action</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Records</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Memory</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Responsibility</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Learning</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-item">Future</div>
+            </div>
+            <div class="divider"></div>
+            <p class="lead fade-out">Civilization is not built by power alone.</p>
+            <p class="lead fade-out">It is built by how faithfully humanity remembers, shares, questions, and governs that power.</p>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px 0px -10% 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    updateNavDots();
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.screen').forEach(screen => {
+            observer.observe(screen);
+        });
+
+        // Progress Bar
+        function updateProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        window.addEventListener('scroll', updateProgress);
+
+        // Navigation Dots
+        const screens = document.querySelectorAll('.screen');
+        const navDotsContainer = document.getElementById('navDots');
+
+        screens.forEach((screen, index) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot';
+            dot.dataset.target = screen.id;
+            dot.dataset.label = screen.dataset.label;
+            dot.addEventListener('click', () => {
+                screen.scrollIntoView({ behavior: 'smooth' });
+            });
+            navDotsContainer.appendChild(dot);
+        });
+
+        function updateNavDots() {
+            const scrollPos = window.scrollY + window.innerHeight / 2;
+            screens.forEach((screen, index) => {
+                const rect = screen.getBoundingClientRect();
+                const dot = navDotsContainer.children[index];
+                if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateNavDots);
+
+        // Stagger flow items animation
+        const flowObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const items = entry.target.querySelectorAll('.flow-item, .flow-arrow');
+                    items.forEach((item, index) => {
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, index * 150);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.flow-diagram').forEach(diagram => {
+            flowObserver.observe(diagram);
+        });
+
+        // Initial update
+        updateProgress();
+        updateNavDots();
+
+        // Keyboard navigation
+        let currentScreen = 0;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                currentScreen = Math.min(currentScreen + 1, screens.length - 1);
+                screens[currentScreen].scrollIntoView({ behavior: 'smooth' });
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                currentScreen = Math.max(currentScreen - 1, 0);
+                screens[currentScreen].scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Update current screen on scroll
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + window.innerHeight / 3;
+            screens.forEach((screen, index) => {
+                const rect = screen.getBoundingClientRect();
+                const screenTop = rect.top + window.scrollY;
+                const screenBottom = screenTop + rect.height;
+                if (scrollPos >= screenTop && scrollPos < screenBottom) {
+                    currentScreen = index;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
